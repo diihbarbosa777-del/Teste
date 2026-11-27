@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C3E50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CenacvlvmGest">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>CenacvlvmGest</title>
+<style>
+:root{--bg:#2C3E50;--txt:#b5d9fe;--win:#536170;--win-txt:#ffffff;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Sans",Arial,Helvetica,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{margin:0;font-size:20px}
+nav{display:flex;overflow-x:auto;gap:6px;padding:6px 8px 8px;position:sticky;top:52px;background:var(--bg);z-index:4}
+nav button{flex:0 0 auto;background:var(--win);color:var(--win-txt);border:0;border-radius:8px;padding:10px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+nav button.ativo{outline:2px solid var(--txt)}
+main{padding:8px 12px 40px}
+section[hidden]{display:none}
+.janela{background:var(--win);color:var(--win-txt);border-radius:12px;padding:14px;margin-bottom:12px}
+.janela h2{margin:0 0 10px;font-size:17px}
+label{display:block;font-size:13px;margin:8px 0 3px}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:0;font-size:16px;font-family:inherit;background:#fff;color:#2C3E50}
+input[type=checkbox]{width:auto}
+input[type=number]{width:120px}
+textarea{min-height:110px;resize:vertical}
+button.acao,a.acao{display:inline-block;background:var(--bg);color:var(--txt);border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:10px 6px 0 0;cursor:pointer;font-family:inherit;text-decoration:none}
+button.perigo{background:#8b2d2d;color:#fff}
+button.st-P{background:#1e7b4a;color:#fff}
+button.st-A{background:#a93226;color:#fff}
+button.st-J{background:#b7950b;color:#fff}
+button.sel{outline:3px solid #fff}
+.item{background:rgba(255,255,255,.08);border-radius:8px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.item small{opacity:.9;display:block}
+.alerta{background:#c0392b !important;color:#fff}
+.pequeno{font-size:12px;opacity:.9}
+.checks label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px;background:rgba(255,255,255,.08);padding:8px;border-radius:8px}
+.chip{display:inline-block;background:var(--bg);color:var(--txt);border-radius:6px;padding:2px 6px;font-size:11px;margin-left:4px}
+.aviso{background:#7a5c1e;color:#fff;border-radius:8px;padding:8px;font-size:13px;margin-top:8px}
+.info{background:rgba(255,255,255,.12);border-radius:8px;padding:8px;font-size:13px;margin-top:8px}
+.vazio{opacity:.85;font-style:italic}
+#btnInst{background:var(--win);color:var(--win-txt);border:0;border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit}
+.verso{font-size:17px;line-height:1.5;color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CenacvlvmGest</h1>
+  <button id="btnInst" hidden>Instalar app</button>
+</header>
+
+<nav>
+  <button data-aba="obreiros" onclick="aba('obreiros')">Obreiros</button>
+  <button data-aba="escalas" onclick="aba('escalas')">Escalas</button>
+  <button data-aba="presenca" onclick="aba('presenca')">Presença</button>
+  <button data-aba="envio" onclick="aba('envio')">Avisar escalados</button>
+  <button data-aba="modelos" onclick="aba('modelos')">Mensagens</button>
+  <button data-aba="devo" onclick="aba('devo')">Devocional</button>
+</nav>
+
+<datalist id="tipos"></datalist>
+<datalist id="funcoes"></datalist>
+<datalist id="locais"></datalist>
+
+<main>
+
+<!-- OBREIROS -->
+<section id="obreiros">
+  <div class="janela">
+    <h2 id="tituloOb">Cadastrar obreiro</h2>
+    <input type="hidden" id="ob_id">
+    <label>Nome</label><input id="ob_nome" autocomplete="off">
+    <label>Cargo</label><select id="ob_cargo"></select>
+    <label>Sexo (M = Homem, F = Mulher)</label>
+    <select id="ob_sexo"><option value="">—</option><option value="M">M – Homem</option><option value="F">F – Mulher</option></select>
+    <label>Local de atuação</label><input id="ob_local" list="locais" placeholder="Ex.: Sede, Congregação Centro" autocomplete="off">
+    <label>Função</label><input id="ob_funcao" list="funcoes" placeholder="Ex.: Louvor, Recepção, Som" autocomplete="off">
+    <label>WhatsApp (com DDD)</label><input id="ob_tel" type="tel" placeholder="(11) 99999-9999">
+    <label>Observação</label><input id="ob_obs" autocomplete="off">
+    <button class="acao" onclick="salvarOb()">Salvar</button>
+    <button class="acao" onclick="limparOb()">Limpar</button>
+  </div>
+  <div class="janela">
+    <h2>Obreiros cadastrados (<span id="qtdOb">0</span>)</h2>
+    <div id="listaOb"></div>
+  </div>
+  <div class="janela">
+    <h2>Backup dos dados</h2>
+    <p class="pequeno">Os dados ficam salvos no próprio celular. Exporte de tempos em tempos.</p>
+    <button class="acao" onclick="exportar()">Exportar backup</button>
+    <label>Importar backup</label>
+    <input type="file" accept="application/json" onchange="importar(event)">
+  </div>
+</section>
+
+<!-- ESCALAS -->
+<section id="escalas" hidden>
+  <div class="janela">
+    <h2>Padrões semanais</h2>
+    <p class="pequeno">Cada padrão acontece sempre no mesmo dia da semana. Culto com porta (1 homem e 1 mulher), altar (1 mulher) e pregação (rodízio entre presbíteros, evangelistas e pastores). Culto de oração (2 orando). Diáconos e cooperadores entram em rodízio.</p>
+    <label>Nome do culto</label>
+    <input id="pd_tipo" list="tipos" placeholder="Ex.: Culto de domingo" autocomplete="off">
+    <label>Dia da semana</label>
+    <select id="pd_dia">
+      <option value="0">Domingo</option><option value="1">Segunda</option><option value="2">Terça</option>
+      <option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="6">Sábado</option>
+    </select>
+    <label>Horário</label><input id="pd_hora" type="time">
+    <label>Modelo</label>
+    <select id="pd_modo">
+      <option value="culto">Culto com porta, altar e pregação</option>
+      <option value="oracao">Culto de oração (2 orando)</option>
+    </select>
+    <button class="acao" onclick="addPadrao()">Adicionar padrão</button>
+    <div id="listaPadroes"></div>
+  </div>
+
+  <div class="janela">
+    <h2>Gerar escalas do mês</h2>
+    <label>Mês</label><input type="month" id="gm_mes">
+    <button class="acao" onclick="gerarMes()">Gerar escalas pelos padrões</button>
+    <p class="pequeno">Regras: ninguém é escalado duas vezes no mesmo dia; quem serviu há menos de 7 dias fica por último; a prioridade vai para quem tem menos serviços no total, para ninguém ficar sobrecarregado; a mesma dupla de porta não se repete no mês.</p>
+    <div id="gm_info"></div>
+  </div>
+
+  <div class="janela">
+    <h2>Equilíbrio de serviços</h2>
+    <p class="pequeno">Total de escalas de cada obreiro. A diferença entre o maior e o menor deve ficar pequena.</p>
+    <div id="equilibrio"></div>
+  </div>
+
+  <div class="janela">
+    <h2>Escala avulsa</h2>
+    <p class="pequeno">Preencha tipo, data e horário e clique em sortear. Revise a lista e salve.</p>
+    <label>Tipo de reunião</label>
+    <input id="es_tipo" list="tipos" placeholder="Escolha ou digite" autocomplete="off">
+    <label>Data</label><input id="es_data" type="date">
+    <label>Horário</label><input id="es_hora" type="time">
+    <button class="acao" onclick="sortearAvulsa()">Sortear</button>
+    <input type="hidden" id="es_id">
+    <label>Obreiros escalados (em ordem hierárquica)</label>
+    <div class="checks" id="es_checks"></div>
+    <div id="es_aviso"></div>
+    <div id="es_info"></div>
+    <button class="acao" onclick="salvarEs()">Salvar escala</button>
+    <button class="acao" onclick="resetEs()">Limpar</button>
+  </div>
+  <div class="janela">
+    <h2>Escalas programadas</h2>
+    <div id="listaEs"></div>
+  </div>
+</section>
+
+<!-- PRESENÇA -->
+<section id="presenca" hidden>
+  <div class="janela">
+    <h2>Marcar presença</h2>
+    <label>Escala</label>
+    <select id="pr_escala" onchange="renderPresenca()"></select>
+    <div id="prLista"></div>
+  </div>
+  <div class="janela">
+    <h2>Controle de faltas</h2>
+    <label>Limite de faltas (%) para notificar</label>
+    <input id="pr_limite" type="number" min="0" max="100" value="30" onchange="renderRanking()">
+    <p class="pequeno">Faltas = ausências ÷ escalas com presença registrada. Justificadas não contam como falta.</p>
+    <div id="prRank"></div>
+  </div>
+</section>
+
+<!-- AVISAR ESCALADOS -->
+<section id="envio" hidden>
+  <div class="janela">
+    <h2>Avisar escalados via WhatsApp</h2>
+    <label>Escala</label>
+    <select id="en_escala" onchange="renderEnvio()"></select>
+    <label>Mensagem (use {nome}, {tipo}, {papelTxt}, {data}, {horario})</label>
+    <textarea id="en_msg" oninput="renderEnvio()"></textarea>
+    <button class="acao" onclick="restEnvio()">Restaurar modelo</button>
+  </div>
+  <div class="janela">
+    <h2>Destinatários</h2>
+    <p class="pequeno">O WhatsApp abre uma conversa por vez. Toque em "Enviar" em cada obreiro.</p>
+    <div id="listaEnvio"></div>
+  </div>
+</section>
+
+<!-- MENSAGENS PREDEFINIDAS -->
+<section id="modelos" hidden>
+  <div class="janela">
+    <h2>Opções de envio</h2>
+    <label>Escala de referência (opcional)</label>
+    <select id="md_escala" onchange="renderModelos()"></select>
+    <label>Obreiro destinatário</label>
+    <select id="md_obreiro"></select>
+    <p class="pequeno">Edite qualquer mensagem abaixo, salve se quiser e toque em "Enviar".</p>
+  </div>
+  <div id="listaModelos"></div>
+</section>
+
+<!-- DEVOCIONAL -->
+<section id="devo" hidden>
+  <div class="janela">
+    <h2>Devocional do dia</h2>
+    <div id="devoTexto" class="verso"></div>
+    <button class="acao" onclick="proxVerso()">Outro versículo</button>
+    <button class="acao" onclick="copiarDevo()">Copiar versículo</button>
+  </div>
+  <div class="janela">
+    <h2>Destinatários</h2>
+    <button class="acao" onclick="marcarTodos(true)">Todos</button>
+    <button class="acao" onclick="marcarTodos(false)">Nenhum</button>
+    <div class="checks" id="devoChecks"></div>
+  </div>
+  <div class="janela">
+    <h2>Enviar</h2>
+    <p class="pequeno">Toque em "Enviar" em cada obreiro para abrir o WhatsApp com a mensagem pronta.</p>
+    <div id="devoEnvio"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const CARGOS=['Pastor','Evangelista','Presbítero','Diácono','Cooperador'];
+const LIDERES=['Pastor','Evangelista','Presbítero'];
+const TIPOS=['Culto de domingo','Culto de oração','Estudo bíblico','Culto de jovens','Culto de libertação','Reunião de obreiros','Ensaio do louvor'];
+const FUNCOES=['Louvor','Recepção','Som e mídia','Infantil','Intercessão','Ensino','Diaconia','Limpeza','Outros'];
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DIA_MS=86400000;
+
+const MODELOS=[
+ {key:'convocacao',cat:'Escala',titulo:'Convocação do escalado',texto:'Paz do Senhor, {nome}! 🙏\nVocê está escalado(a) para *{tipo}*{papelTxt} no dia {data} às {horario}.\nA igreja conta com você! Deus abençoe.'},
+ {key:'agradecimento',cat:'Agradecimento',titulo:'Agradecimento por servir',texto:'Paz do Senhor, {nome}! Muito obrigado por servir no(a) {tipo} do dia {data}. Seu serviço faz diferença na vida da igreja. Deus te recompense!'},
+ {key:'desanimo',cat:'Cuidado pastoral',titulo:'Perguntando sobre desânimo',texto:'Paz do Senhor, {nome}. Como você está espiritualmente? Notamos que talvez esteja passando por um momento de desânimo. Queremos orar por você e ajudar no que for preciso.'},
+ {key:'ausencia',cat:'Cuidado pastoral',titulo:'Perguntando sobre ausência',texto:'Paz do Senhor, {nome}! Sentimos sua falta na escala. Está tudo bem com você? Se precisar de ajuda ou de conversar, a igreja conta com você.'},
+ {key:'devocional',cat:'Devocional',titulo:'Envio de devocional',texto:'Paz do Senhor, {nome}! Que este versículo fortaleça você hoje:\n\n{versiculo}\n\nA igreja conta com você!'},
+ {key:'lembrete',cat:'Genérica',titulo:'Lembrete de reunião',texto:'Paz do Senhor, {nome}! Lembrete: temos {tipo} no dia {data} às {horario}. Contamos com a sua presença!'},
+ {key:'generica',cat:'Genérica',titulo:'Mensagem geral',texto:'Paz do Senhor, {nome}! Passando para lembrar que você é muito importante para nós. Deus abençoe sua semana!'},
+ {key:'convite',cat:'Genérica',titulo:'Boas-vindas ao obreiro',texto:'Paz do Senhor, {nome}! Seja muito bem-vindo(a) à nossa equipe de obreiros. Que Deus use a sua vida para abençoar a igreja!'}
+];
+
+const VERSOS=[
+ {ref:'Josué 1:9',texto:'Esforça-te, e tem bom ânimo; não te atemorizes, nem te espantes, porque o Senhor teu Deus é contigo por onde quer que andares.'},
+ {ref:'Isaías 41:10',texto:'Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus; eu te fortaleço, e te ajudo, e te sustento com a minha destra fiel.'},
+ {ref:'Salmo 34:18',texto:'Perto está o Senhor dos que têm o coração quebrantado e salva os de espírito oprimido.'},
+ {ref:'Filipenses 4:13',texto:'Posso todas as coisas em Cristo que me fortalece.'},
+ {ref:'Gálatas 6:9',texto:'E não nos cansemos de fazer o bem; porque, a seu tempo, segaremos, se não houvermos desfalecido.'},
+ {ref:'1 Coríntios 15:58',texto:'Portanto, meus amados irmãos, sede firmes e inabaláveis, sempre abundantes na obra do Senhor, sabendo que o vosso trabalho não é vão no Senhor.'},
+ {ref:'Salmo 46:1',texto:'Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.'},
+ {ref:'Mateus 11:28',texto:'Vinde a mim, todos os que estais cansados e sobrecarregados, e eu vos aliviarei.'},
+ {ref:'Lamentações 3:22-23',texto:'As misericórdias do Senhor não são totalmente consumidas, porque as suas misericórdias não têm fim; novas são cada manhã; grande é a tua fidelidade.'},
+ {ref:'Salmo 126:5',texto:'Os que semeiam em lágrimas, com alegria segarão.'},
+ {ref:'Hebreus 10:24',texto:'E consideremo-nos uns aos outros para nos estimularmos ao amor e às boas obras.'},
+ {ref:'2 Timóteo 1:7',texto:'Porque Deus não nos deu espírito de temor, mas de fortaleza, de amor e de moderação.'},
+ {ref:'Neemias 8:10',texto:'A alegria do Senhor é a vossa força.'},
+ {ref:'Romanos 8:28',texto:'E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus.'}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='cg2_';
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K+k));return v??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let obreiros=load('obreiros',[]);
+let escalas=load('escalas',[]);
+let padroes=load('padroes',[]);
+let modelos=load('modelos',{});
+let presencas=load('presencas',{});
+let limite=load('limite',30);
+let devoOff=load('devo_off',0);
+const devoSel=new Set();
+
+const ordemCargo=c=>CARGOS.indexOf(c);
+const ordenados=()=>[...obreiros].sort((a,b)=>ordemCargo(a.cargo)-ordemCargo(b.cargo)||a.nome.localeCompare(b.nome,'pt-BR'));
+const fmtData=d=>d?d.split('-').reverse().join('/'):'';
+const tpl=key=>modelos[key]??MODELOS.find(m=>m.key===key).texto;
+const preencher=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);
+const waLink=(tel,msg)=>{let n=(tel||'').replace(/\D/g,'');if(!n)return null;if(n.length<=11)n='55'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(msg)};
+const tratamento=o=>o.sexo==='F'?'Irmã':o.sexo==='M'?'Irmão':'';
+const nomeTr=o=>(tratamento(o)?tratamento(o)+' ':'')+o.nome;
+const verseDia=()=>VERSOS[(Math.floor(Date.now()/DIA_MS)+devoOff)%VERSOS.length];
+const versoTexto=()=>{const v=verseDia();return `*${v.ref}*\n“${v.texto}”`};
+const refVars=()=>{const e=escalas.find(x=>x.id===($('#md_escala')?.value));return e?{tipo:e.tipo,data:fmtData(e.data),horario:e.hora}:{tipo:'___',data:'___',horario:'___'}};
+const locaisUnicos=()=>[...new Set(obreiros.map(o=>(o.local||'').trim()).filter(Boolean))].sort();
+const isDA=o=>o.cargo==='Diácono'||o.cargo==='Cooperador';
+const isPR=o=>LIDERES.includes(o.cargo);
+const ordCronologica=l=>[...l].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+const diasEntre=(a,b)=>Math.round((new Date(a)-new Date(b))/DIA_MS);
+
+/* ---------- navegação ---------- */
+const RENDER={obreiros:renderOb,escalas:renderEs,presenca:renderPresenca,envio:renderEnvio,modelos:renderModelos,devo:renderDevo};
+function aba(id){
+  if(!RENDER[id]) id='obreiros';
+  document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==id);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('ativo',b.dataset.aba===id));
+  history.replaceState(null,'','#'+id);
+  RENDER[id]();
+  window.scrollTo(0,0);
+}
+function renderAll(){renderOb();renderEs();renderEquilibrio();renderPresenca();renderEnvio();renderDevoChecks();renderDevoEnvio();renderPadroes();}
+
+/* ---------- obreiros ---------- */
+function renderOb(){
+  const l=ordenados();
+  $('#qtdOb').textContent=l.length;
+  $('#listaOb').innerHTML=l.length?l.map(o=>`
+    <div class="item">
+      <div><b>${esc(o.nome)}</b><span class="chip">${esc(o.cargo)}</span><span class="chip">${esc(o.sexo||'sexo?')}</span>
+      <small>Local: ${esc(o.local||'—')} · Função: ${esc(o.funcao||'—')}</small>
+      <small>${esc(o.telefone||'sem WhatsApp')}${o.obs?' · '+esc(o.obs):''}</small></div>
+      <div><button class="acao" onclick="editOb('${o.id}')">Editar</button><button class="acao perigo" onclick="delOb('${o.id}')">Excluir</button></div>
+    </div>`).join(''):'<p class="vazio">Nenhum obreiro cadastrado.</p>';
+  if(!$('#ob_cargo').options.length) $('#ob_cargo').innerHTML=CARGOS.map(c=>`<option>${c}</option>`).join('');
+  $('#md_obreiro').innerHTML=l.map(o=>`<option value="${o.id}">${esc(nomeTr(o))} (${esc(o.cargo)})</option>`).join('')||'<option value="">Cadastre obreiros</option>';
+  $('#tipos').innerHTML=TIPOS.map(t=>`<option value="${esc(t)}">`).join('');
+  $('#funcoes').innerHTML=FUNCOES.map(t=>`<option value="${esc(t)}">`).join('');
+  $('#locais').innerHTML=locaisUnicos().map(t=>`<option value="${esc(t)}">`).join('');
+}
+function salvarOb(){
+  const nome=$('#ob_nome').value.trim();
+  if(!nome) return alert('Informe o nome do obreiro.');
+  const id=$('#ob_id').value||uid();
+  const item={id,nome,cargo:$('#ob_cargo').value,sexo:$('#ob_sexo').value,local:$('#ob_local').value.trim(),funcao:$('#ob_funcao').value.trim(),telefone:$('#ob_tel').value.trim(),obs:$('#ob_obs').value.trim()};
+  if(!item.sexo&&!confirm('Sem M/F, as mensagens serão enviadas sem "Irmão" ou "Irmã". Continuar?')) return;
+  const i=obreiros.findIndex(o=>o.id===id);
+  i>=0?obreiros[i]=item:obreiros.push(item);
+  save('obreiros',obreiros);
+  limparOb();renderAll();
+}
+function editOb(id){
+  const o=obreiros.find(x=>x.id===id); if(!o) return;
+  $('#ob_id').value=o.id;$('#ob_nome').value=o.nome;$('#ob_cargo').value=o.cargo;$('#ob_sexo').value=o.sexo||'';
+  $('#ob_local').value=o.local||'';$('#ob_funcao').value=o.funcao||'';
+  $('#ob_tel').value=o.telefone||'';$('#ob_obs').value=o.obs||'';
+  $('#tituloOb').textContent='Editar obreiro';
+  window.scrollTo(0,0);
+}
+function limparOb(){
+  ['ob_id','ob_nome','ob_local','ob_funcao','ob_tel','ob_obs'].forEach(i=>$('#'+i).value='');
+  $('#ob_cargo').selectedIndex=0;$('#ob_sexo').value='';$('#tituloOb').textContent='Cadastrar obreiro';
+}
+function delOb(id){
+  if(!confirm('Excluir este obreiro?')) return;
+  obreiros=obreiros.filter(o=>o.id!==id);
+  escalas.forEach(e=>{e.obreiros=e.obreiros.filter(x=>x!==id);if(e.papeis)delete e.papeis[id];});
+  Object.values(presencas).forEach(p=>delete p[id]);
+  devoSel.delete(id);
+  save('obreiros',obreiros);save('escalas',escalas);save('presencas',presencas);
+  renderAll();
+}
+
+/* ---------- padrões semanais ---------- */
+function addPadrao(){
+  const tipo=$('#pd_tipo').value.trim(),hora=$('#pd_hora').value;
+  if(!tipo||!hora) return alert('Informe o nome do culto e o horário.');
+  padroes.push({id:uid(),tipo,dia:Number($('#pd_dia').value),hora,modo:$('#pd_modo').value});
+  save('padroes',padroes);
+  $('#pd_tipo').value='';$('#pd_hora').value='';
+  renderPadroes();
+}
+function delPadrao(id){
+  if(!confirm('Remover este padrão? As escalas já geradas não serão apagadas.')) return;
+  padroes=padroes.filter(p=>p.id!==id);save('padroes',padroes);renderPadroes();
+}
+function renderPadroes(){
+  $('#listaPadroes').innerHTML=padroes.length?padroes.map(p=>`
+    <div class="item"><div><b>${esc(p.tipo)}</b><span class="chip">${DIAS[p.dia]}</span><span class="chip">${esc(p.hora)}</span>
+    <small>${p.modo==='oracao'?'Culto de oração: 2 orando':'Porta (1 H + 1 M) · Altar (1 M) · Pregação (rodízio)'}</small></div>
+    <div><button class="acao perigo" onclick="delPadrao('${p.id}')">Remover</button></div></div>`).join('')
+    :'<p class="vazio">Nenhum padrão cadastrado.</p>';
+}
+
+/* ---------- regras de sorteio (rodízio equilibrado) ---------- */
+// Monta o contexto com o histórico de todas as escalas salvas e as já criadas nesta geração.
+function contexto(){
+  const total={},ultima={},papelCnt={};
+  escalas.forEach(e=>{
+    e.obreiros.forEach(id=>{
+      total[id]=(total[id]||0)+1;
+      if(!ultima[id]||e.data>ultima[id]) ultima[id]=e.data;
+    });
+    Object.entries(e.papeis||{}).forEach(([id,p])=>{const k=p+'|'+id;papelCnt[k]=(papelCnt[k]||0)+1;});
+  });
+  return {total,ultima,papelCnt};
+}
+// Ordem de prioridade: quem não serviu nos últimos 7 dias; depois quem tem menos serviços no total;
+// depois quem serviu há mais tempo; depois o contador do papel (rodízio por função); por fim, sorteio.
+function prioridade(lista,ctx,iso,papel){
+  return [...lista].sort((a,b)=>{
+    const ra=ctx.ultima[a.id]&&diasEntre(iso,ctx.ultima[a.id])<7?1:0;
+    const rb=ctx.ultima[b.id]&&diasEntre(iso,ctx.ultima[b.id])<7?1:0;
+    if(ra!==rb) return ra-rb;
+    const ta=ctx.total[a.id]||0,tb=ctx.total[b.id]||0;
+    if(ta!==tb) return ta-tb;
+    const ua=ctx.ultima[a.id]||'',ub=ctx.ultima[b.id]||'';
+    if(ua!==ub) return ua<ub?-1:1;
+    const pa=ctx.papelCnt[papel+'|'+a.id]||0,pb=ctx.papelCnt[papel+'|'+b.id]||0;
+    if(pa!==pb) return pa-pb;
+    return Math.random()-.5;
+  });
+}
+// Monta uma escala para um padrão numa data.
+function montarEscala(p,iso,ctx){
+  const avisos=[];
+  const mes=iso.slice(0,7);
+  const ocupadosDia=new Set();
+  const duplasMes=new Set();
+  escalas.forEach(e=>{
+    if(e.data===iso) e.obreiros.forEach(id=>ocupadosDia.add(id));
+    if(e.data.slice(0,7)===mes){
+      const pt=Object.keys(e.papeis||{}).filter(id=>e.papeis[id]==='Porta');
+      if(pt.length===2) duplasMes.add(pt.sort().join('+'));
+    }
+  });
+  const escolhidos=[],papeis={};
+  const livre=o=>!ocupadosDia.has(o.id)&&!escolhidos.includes(o.id);
+  const marcar=(o,papel)=>{escolhidos.push(o.id);papeis[o.id]=papel;ctx.total[o.id]=(ctx.total[o.id]||0)+1;ctx.ultima[o.id]=iso;ctx.papelCnt[papel+'|'+o.id]=(ctx.papelCnt[papel+'|'+o.id]||0)+1;};
+  const DA=obreiros.filter(isDA),PR=obreiros.filter(isPR);
+
+  if(p.modo==='oracao'){
+    const pegos=prioridade(DA.filter(livre),ctx,iso,'Oração').slice(0,2);
+    pegos.forEach(o=>marcar(o,'Oração'));
+    if(pegos.length<2) avisos.push('faltam diáconos/cooperadores para orar (são necessários 2)');
+  }else{
+    const Ms=prioridade(DA.filter(o=>o.sexo==='M'&&livre(o)),ctx,iso,'Porta');
+    const Fs=prioridade(DA.filter(o=>o.sexo==='F'&&livre(o)),ctx,iso,'Porta');
+    let dupla=null;
+    outer: for(const m of Ms) for(const f of Fs){
+      if(!duplasMes.has([m.id,f.id].sort().join('+'))){dupla=[m,f];break outer;}
+    }
+    if(dupla){
+      dupla.forEach(o=>marcar(o,'Porta'));
+      duplasMes.add(dupla.map(o=>o.id).sort().join('+'));
+    }else avisos.push('sem dupla de porta (1 homem e 1 mulher) disponível sem repetir no mês');
+    const altar=prioridade(DA.filter(o=>o.sexo==='F'&&livre(o)),ctx,iso,'Altar')[0];
+    if(altar) marcar(altar,'Altar'); else avisos.push('sem mulher disponível para o altar');
+    const pregador=prioridade(PR.filter(livre),ctx,iso,'Pregação')[0];
+    if(pregador) marcar(pregador,'Pregação'); else avisos.push('sem presbítero, evangelista ou pastor disponível para pregar');
+  }
+  const ids=ordenados().map(o=>o.id).filter(id=>escolhidos.includes(id));
+  const papelObj={};ids.forEach(id=>papelObj[id]=papeis[id]);
+  return {escala:{id:uid(),tipo:p.tipo,data:iso,hora:p.hora,obreiros:ids,papeis:papelObj},avisos};
+}
+function gerarMes(){
+  const mv=$('#gm_mes').value;
+  if(!mv) return alert('Escolha o mês.');
+  if(!padroes.length) return alert('Cadastre ao menos um padrão semanal.');
+  const [ano,mes]=mv.split('-').map(Number);
+  const dias=new Date(ano,mes,0).getDate();
+  const ocorr=[];
+  for(let d=1;d<=dias;d++){
+    const dt=new Date(ano,mes-1,d);
+    const iso=`${ano}-${String(mes).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    padroes.filter(p=>p.dia===dt.getDay()).forEach(p=>ocorr.push({p,iso}));
+  }
+  ocorr.sort((a,b)=>(a.iso+a.p.hora).localeCompare(b.iso+b.p.hora));
+  const ctx=contexto();
+  let criadas=0;const avisos=[];
+  ocorr.forEach(({p,iso})=>{
+    if(escalas.some(e=>e.data===iso&&e.hora===p.hora&&e.tipo.trim().toLowerCase()===p.tipo.trim().toLowerCase())){
+      avisos.push(`${fmtData(iso)} ${p.tipo}: já existe, pulado.`);return;
+    }
+    const r=montarEscala(p,iso,ctx);
+    escalas.push(r.escala);criadas++;
+    r.avisos.forEach(a=>avisos.push(`${fmtData(iso)} ${p.tipo}: ${a}`));
+  });
+  save('escalas',escalas);
+  renderAll();
+  $('#gm_info').innerHTML=`<div class="info">Escalas criadas: ${criadas}.${avisos.length?'<br>'+avisos.map(a=>esc(a)).join('<br>'):''}</div>`;
+}
+
+/* ---------- equilíbrio ---------- */
+function renderEquilibrio(){
+  const ctx=contexto();
+  const l=ordenados().map(o=>({o,n:ctx.total[o.id]||0,ult:ctx.ultima[o.id]})).sort((a,b)=>b.n-a.n);
+  if(!l.length){$('#equilibrio').innerHTML='<p class="vazio">Cadastre obreiros.</p>';return;}
+  const max=l[0].n,min=l[l.length-1].n;
+  $('#equilibrio').innerHTML=`<div class="info">Maior: ${max} · Menor: ${min} · Diferença: ${max-min}</div>`+
+    l.map(x=>`<div class="item"><div><b>${esc(nomeTr(x.o))}</b><span class="chip">${esc(x.o.cargo)}</span>
+    <small>Último serviço: ${x.ult?fmtData(x.ult):'nunca'}</small></div><div><b>${x.n}</b> escala(s)</div></div>`).join('');
+}
+
+/* ---------- escala avulsa ---------- */
+const marcados=()=>[...document.querySelectorAll('#es_checks input:checked')].map(i=>i.value);
+function checksEscala(sel){
+  $('#es_checks').innerHTML=ordenados().map(o=>`
+    <label><input type="checkbox" value="${o.id}" ${sel.includes(o.id)?'checked':''} onchange="avisoEscala()">
+    ${esc(o.nome)}<span class="chip">${esc(o.cargo)}</span><span class="chip">${esc(o.sexo||'?')}</span><span class="chip">${esc(o.funcao||'sem função')}</span></label>`).join('')
+    ||'<p class="vazio">Cadastre obreiros primeiro.</p>';
+  avisoEscala();
+}
+function avisoEscala(){
+  const sel=ordenados().filter(o=>marcados().includes(o.id));
+  let msg='';
+  if(sel.length){
+    msg=`Responsável: <b>${esc(sel[0].nome)}</b> (${esc(sel[0].cargo)}). `;
+    if(!sel.some(isPR)) msg+='⚠️ Recomenda-se incluir ao menos um Pastor, Evangelista ou Presbítero.';
+  }
+  $('#es_aviso').innerHTML=msg?`<div class="aviso">${msg}</div>`:'';
+}
+let avulsaPapeis={};
+function sortearAvulsa(){
+  const tipo=$('#es_tipo').value.trim(),data=$('#es_data').value,hora=$('#es_hora').value;
+  if(!tipo||!data||!hora) return alert('Preencha tipo, data e horário.');
+  const r=montarEscala({tipo,hora,modo:tipo.toLowerCase().includes('oração')?'oracao':'culto'},data,contexto());
+  avulsaPapeis=r.escala.papeis;
+  checksEscala(r.escala.obreiros);
+  $('#es_info').innerHTML=r.avisos.length?`<div class="aviso">${r.avisos.map(a=>esc(a)).join('<br>')}</div>`:'<div class="info">Sorteio feito. Revise e salve.</div>';
+}
+function resetEs(){
+  ['es_id','es_tipo','es_data','es_hora'].forEach(i=>$('#'+i).value='');
+  avulsaPapeis={};checksEscala([]);$('#es_info').innerHTML='';
+}
+function salvarEs(){
+  const tipo=$('#es_tipo').value.trim(),data=$('#es_data').value,hora=$('#es_hora').value;
+  const ids=ordenados().map(o=>o.id).filter(id=>marcados().includes(id));
+  if(!tipo||!data||!hora) return alert('Preencha tipo de reunião, data e horário.');
+  if(!ids.length) return alert('Escale ao menos um obreiro.');
+  const id=$('#es_id').value||uid();
+  const antigo=escalas.find(e=>e.id===id);
+  const papeis={};ids.forEach(x=>{const p=avulsaPapeis[x]||antigo?.papeis?.[x];if(p)papeis[x]=p;});
+  const item={id,tipo,data,hora,obreiros:ids,papeis};
+  const i=escalas.findIndex(e=>e.id===id);
+  i>=0?escalas[i]=item:escalas.push(item);
+  save('escalas',escalas);
+  resetEs();renderAll();
+}
+function editEs(id){
+  const e=escalas.find(x=>x.id===id); if(!e) return;
+  $('#es_id').value=e.id;$('#es_tipo').value=e.tipo;$('#es_data').value=e.data;$('#es_hora').value=e.hora;
+  avulsaPapeis={...e.papeis};
+  checksEscala(e.obreiros);window.scrollTo(0,0);
+}
+function delEs(id){
+  if(!confirm('Excluir esta escala?')) return;
+  escalas=escalas.filter(e=>e.id!==id);delete presencas[id];
+  save('escalas',escalas);save('presencas',presencas);renderAll();
+}
+function renderEs(){
+  const l=ordCronologica(escalas);
+  $('#listaEs').innerHTML=l.length?l.map(e=>{
+    const nomes=e.obreiros.map(id=>obreiros.find(o=>o.id===id)).filter(Boolean);
+    return `<div class="item"><div><b>${esc(e.tipo)}</b>
+      <small>${fmtData(e.data)} às ${esc(e.hora)}</small>
+      <small>Responsável: ${esc(nomes[0]?.nome||'—')}</small>
+      <small>${nomes.map(o=>esc(o.nome)+(e.papeis?.[o.id]?` (${esc(e.papeis[o.id])})`:'')).join(', ')}</small></div>
+      <div><button class="acao" onclick="editEs('${e.id}')">Editar</button><button class="acao perigo" onclick="delEs('${e.id}')">Excluir</button></div></div>`;
+  }).join(''):'<p class="vazio">Nenhuma escala programada.</p>';
+}
+
+/* ---------- presença ---------- */
+function renderPresenca(){
+  const s=$('#pr_escala');const v=s.value;
+  s.innerHTML=ordCronologica(escalas).map(e=>`<option value="${e.id}">${esc(e.tipo)} – ${fmtData(e.data)} ${esc(e.hora)}</option>`).join('')||'<option value="">Nenhuma escala</option>';
+  if(escalas.some(e=>e.id===v)) s.value=v;
+  const e=escalas.find(x=>x.id===s.value);
+  const lista=e?e.obreiros.map(id=>obreiros.find(o=>o.id===id)).filter(Boolean):[];
+  const nomes={P:'Presente',A:'Ausente',J:'Justificada'};
+  $('#prLista').innerHTML=lista.length?lista.map(o=>{
+    const st=(presencas[e.id]||{})[o.id]||'';
+    return `<div class="item"><div><b>${esc(nomeTr(o))}</b><span class="chip">${esc(o.cargo)}</span></div>
+      <div>${['P','A','J'].map(x=>`<button class="acao st-${x} ${st===x?'sel':''}" onclick="marcar('${e.id}','${o.id}','${x}')">${nomes[x]}</button>`).join('')}</div></div>`;
+  }).join(''):'<p class="vazio">Escolha uma escala com obreiros escalados.</p>';
+  renderRanking();
+}
+function marcar(eid,oid,st){
+  presencas[eid]=presencas[eid]||{};
+  if(presencas[eid][oid]===st) delete presencas[eid][oid]; else presencas[eid][oid]=st;
+  save('presencas',presencas);renderPresenca();
+}
+function renderRanking(){
+  limite=Math.max(0,parseInt($('#pr_limite').value)||0);save('limite',limite);
+  const linhas=obreiros.map(o=>{
+    let reg=0,faltas=0,just=0;
+    escalas.forEach(e=>{
+      if(!e.obreiros.includes(o.id)) return;
+      const st=(presencas[e.id]||{})[o.id];
+      if(!st) return;
+      reg++; if(st==='A')faltas++; if(st==='J')just++;
+    });
+    return {o,reg,faltas,just,pct:reg?Math.round(faltas/reg*100):0};
+  }).filter(x=>x.reg>0).sort((a,b)=>b.pct-a.pct);
+  $('#prRank').innerHTML=linhas.length?linhas.map(x=>{
+    const alerta=x.pct>limite;
+    const link=alerta?waLink(x.o.telefone,preencher(tpl('ausencia'),{nome:nomeTr(x.o)})):null;
+    return `<div class="item ${alerta?'alerta':''}"><div><b>${esc(x.o.nome)}</b>
+      <small>Faltas: ${x.faltas} de ${x.reg} · Justificadas: ${x.just} · ${x.pct}%</small>
+      ${alerta?`<small>⚠️ Acima do limite de ${limite}%. Entre em contato.</small>`:''}</div>
+      ${alerta?(link?`<a class="acao" target="_blank" rel="noopener" href="${link}">Contatar</a>`:'<small>sem WhatsApp</small>'):''}</div>`;
+  }).join(''):'<p class="vazio">Marque presenças para ver o painel.</p>';
+}
+
+/* ---------- avisar escalados ---------- */
+function renderEnvio(){
+  const sel=$('#en_escala');const v=sel.value;
+  sel.innerHTML=ordCronologica(escalas).map(e=>`<option value="${e.id}">${esc(e.tipo)} – ${fmtData(e.data)} ${esc(e.hora)}</option>`).join('')||'<option value="">Nenhuma escala</option>';
+  if(escalas.some(e=>e.id===v)) sel.value=v;
+  const e=escalas.find(x=>x.id===sel.value);
+  const lista=e?e.obreiros.map(id=>obreiros.find(o=>o.id===id)).filter(Boolean):[];
+  if(!$('#en_msg').value) $('#en_msg').value=tpl('convocacao');
+  $('#listaEnvio').innerHTML=lista.length?lista.map(o=>{
+    const papel=e.papeis?.[o.id];
+    const link=waLink(o.telefone,preencher($('#en_msg').value,{nome:nomeTr(o),tipo:e.tipo,papelTxt:papel?` (${papel})`:'',data:fmtData(e.data),horario:e.hora}));
+    return `<div class="item"><div><b>${esc(nomeTr(o))}</b><span class="chip">${esc(o.cargo)}</span>${papel?`<span class="chip">${esc(papel)}</span>`:''}</div>
+      ${link?`<a class="acao" target="_blank" rel="noopener" href="${link}">Enviar</a>`:'<small>sem WhatsApp</small>'}</div>`;
+  }).join(''):'<p class="vazio">Escolha uma escala com obreiros escalados.</p>';
+}
+function restEnvio(){$('#en_msg').value=MODELOS[0].texto;renderEnvio();}
+
+/* ---------- mensagens predefinidas ---------- */
+function renderModelos(){
+  const ms=$('#md_escala');const v=ms.value;
+  ms.innerHTML='<option value="">— nenhuma —</option>'+ordCronologica(escalas).map(e=>`<option value="${e.id}">${esc(e.tipo)} – ${fmtData(e.data)}</option>`).join('');
+  if(escalas.some(e=>e.id===v)) ms.value=v;
+  $('#listaModelos').innerHTML=MODELOS.map(m=>`
+    <div class="janela">
+      <h2>${esc(m.titulo)} <span class="chip">${esc(m.cat)}</span></h2>
+      <textarea id="t_${m.key}">${esc(tpl(m.key))}</textarea>
+      <button class="acao" onclick="salvarTpl('${m.key}')">Salvar</button>
+      <button class="acao" onclick="restTpl('${m.key}')">Restaurar</button>
+      <button class="acao" onclick="enviarTpl('${m.key}')">Enviar</button>
+    </div>`).join('');
+}
+function salvarTpl(key){modelos[key]=$('#t_'+key).value;save('modelos',modelos);alert('Mensagem salva.');}
+function restTpl(key){delete modelos[key];save('modelos',modelos);renderModelos();}
+function enviarTpl(key){
+  const o=obreiros.find(x=>x.id===$('#md_obreiro').value);
+  if(!o) return alert('Cadastre e escolha um obreiro.');
+  const l=waLink(o.telefone,preencher($('#t_'+key).value,{...refVars(),nome:nomeTr(o),papelTxt:'',versiculo:versoTexto()}));
+  if(!l) return alert(nomeTr(o)+' não tem WhatsApp cadastrado.');
+  window.open(l,'_blank');
+}
+
+/* ---------- devocional ---------- */
+function renderDevo(){
+  const v=verseDia();
+  $('#devoTexto').innerHTML=`<b>${esc(v.ref)}</b><p>“${esc(v.texto)}”</p>`;
+  renderDevoChecks();renderDevoEnvio();
+}
+function renderDevoChecks(){
+  $('#devoChecks').innerHTML=ordenados().map(o=>`
+    <label><input type="checkbox" ${devoSel.has(o.id)?'checked':''} onchange="togDevo('${o.id}',this.checked)">
+    ${esc(nomeTr(o))}<span class="chip">${esc(o.cargo)}</span></label>`).join('')
+    ||'<p class="vazio">Cadastre obreiros primeiro.</p>';
+}
+function togDevo(id,on){on?devoSel.add(id):devoSel.delete(id);renderDevoEnvio();}
+function marcarTodos(on){devoSel.clear();if(on)ordenados().forEach(o=>devoSel.add(o.id));renderDevoChecks();renderDevoEnvio();}
+function renderDevoEnvio(){
+  const l=ordenados().filter(o=>devoSel.has(o.id));
+  $('#devoEnvio').innerHTML=l.length?l.map(o=>{
+    const link=waLink(o.telefone,preencher(tpl('devocional'),{nome:nomeTr(o),versiculo:versoTexto()}));
+    return `<div class="item"><div><b>${esc(nomeTr(o))}</b></div>
+      ${link?`<a class="acao" target="_blank" rel="noopener" href="${link}">Enviar</a>`:'<small>sem WhatsApp</small>'}</div>`;
+  }).join(''):'<p class="vazio">Selecione os destinatários.</p>';
+}
+function proxVerso(){devoOff++;save('devo_off',devoOff);renderDevo();}
+function copiarDevo(){
+  const t=versoTexto();
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert('Versículo copiado.'));
+  else alert(t);
+}
+
+/* ---------- backup ---------- */
+function exportar(){
+  const blob=new Blob([JSON.stringify({obreiros,escalas,padroes,modelos,presencas,limite},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cenacvlvm-backup.json';a.click();
+}
+function importar(ev){
+  const f=ev.target.files[0];if(!f)return;
+  if(!confirm('Importar vai substituir os dados atuais. Continuar?')){ev.target.value='';return;}
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    obreiros=d.obreiros||[];escalas=d.escalas||[];padroes=d.padroes||[];modelos=d.modelos||{};presencas=d.presencas||{};limite=d.limite??30;
+    save('obreiros',obreiros);save('escalas',escalas);save('padroes',padroes);save('modelos',modelos);save('presencas',presencas);save('limite',limite);
+    renderAll();alert('Dados importados.');
+  }catch(e){alert('Arquivo inválido.');}};
+  r.readAsText(f);
+}
+
+/* ---------- instalação ---------- */
+let promptInstal=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstal=e;$('#btnInst').hidden=false;});
+$('#btnInst').onclick=async()=>{if(!promptInstal)return;promptInstal.prompt();await promptInstal.userChoice;promptInstal=null;$('#btnInst').hidden=true;};
+window.addEventListener('appinstalled',()=>$('#btnInst').hidden=true);
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+/* ---------- início ---------- */
+$('#ob_cargo').innerHTML=CARGOS.map(c=>`<option>${c}</option>`).join('');
+$('#pr_limite').value=limite;
+$('#gm_mes').value=new Date().toISOString().slice(0,7);
+checksEscala([]);
+renderOb();renderPadroes();renderEquilibrio();
+aba((location.hash||'#obreiros').slice(1));
+</script>
+</body>
+</html>

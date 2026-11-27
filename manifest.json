@@ -1,0 +1,16 @@
+{
+  "name": "CenacvlvmGest",
+  "short_name": "CenacvlvmGest",
+  "description": "Gestão de obreiros, escalas e mensagens da igreja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2C3E50",
+  "theme_color": "#2C3E50",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
